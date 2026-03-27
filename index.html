@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Jimmy Ocsa Mauriel · Reserva de Turnos</title>
+    <style>
+        :root {
+            --aqua: #2EC4B6;
+            --aqua-dark: #22a99d;
+            --aqua-light: #e8faf9;
+            --aqua-mid: #b2ede9;
+            --white: #ffffff;
+            --gray-50: #f8fafb;
+            --gray-100: #f0f4f5;
+            --gray-200: #e2eaec;
+            --gray-400: #9bb0b4;
+            --gray-600: #5a7478;
+            --gray-800: #2d4246;
+            --red: #e05252;
+            --green-ok: #27ae60;
+            --shadow-sm: 0 1px 4px rgba(46, 196, 182, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 16px rgba(46, 196, 182, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-xl: 24px;
+            --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 15px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--gray-50);
+            color: var(--gray-800);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-200);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: var(--aqua);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header-logo svg {
+            color: white;
+        }
+
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-name {
+            font-size: 0.95em;
+            font-weight: 700;
+            color: var(--gray-800);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .header-sub {
+            font-size: 0.72em;
+            color: var(--gray-400);
+        }
+
+        /* MAIN */
+        .main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        .section-title {
+            font-size: 0.9em;
+            font-weight: 700;
+            color: var(--aqua-dark);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--aqua-mid);
+            opacity: 0.5;
+        }
+
+        /* MONTH */
+        .month-block {
+            margin-bottom: 2rem;
+        }
+
+        .month-label {
+            font-size: 0.82em;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 0.65rem;
+            text-transform: capitalize;
+            letter-spacing: 0.03em;
+        }
+
+        /* CALENDAR GRID */
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        @media (min-width: 540px) {
+            .cal-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 900px) {
+            .months-wrapper {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+                align-items: start;
+            }
+
+            .month-block {
+                margin-bottom: 0;
+            }
+
+            .cal-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* DAY BUTTON */
+        .day-btn {
+            background: var(--white);
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 0.6rem 0.4rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.15rem;
+            transition: border-color 0.18s var(--ease-out), background 0.18s var(--ease-out),
+                box-shadow 0.18s var(--ease-out), transform 0.15s var(--ease-out);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--aqua);
+            opacity: 0;
+            transition: opacity 0.18s var(--ease-out);
+        }
+
+        .day-btn:hover {
+            border-color: var(--aqua);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .day-btn:hover::before {
+            opacity: 0.04;
+        }
+
+        .day-btn:active {
+            transform: scale(0.97);
+        }
+
+        .day-btn.is-today {
+            border-color: var(--aqua);
+            background: var(--aqua-light);
+        }
+
+        .day-btn.is-disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            pointer-events: none;
+            background: var(--gray-100);
+        }
+
+        .day-btn.is-disabled .day-btn-dot {
+            background: var(--gray-400);
+        }
+
+        .day-btn-name {
+            font-size: 0.68em;
+            font-weight: 500;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            position: relative;
+        }
+
+        .day-btn-num {
+            font-size: 1em;
+            font-weight: 700;
+            color: var(--gray-800);
+            line-height: 1;
+            position: relative;
+        }
+
+        .day-btn.is-today .day-btn-num {
+            color: var(--aqua-dark);
+        }
+
+        .day-btn-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--aqua);
+            position: relative;
+        }
+
+        /* OVERLAY */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(45, 66, 70, 0.45);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 200;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s var(--ease-out);
+        }
+
+        @media (min-width: 600px) {
+            .overlay {
+                align-items: center;
+            }
+        }
+
+        .overlay.is-open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* MODAL */
+        .modal {
+            background: var(--white);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem 1.25rem 2rem;
+            transform: translateY(40px);
+            transition: transform 0.28s var(--ease-out);
+            position: relative;
+        }
+
+        @media (min-width: 600px) {
+            .modal {
+                border-radius: var(--radius-xl);
+                margin: 1rem;
+                max-height: 85vh;
+            }
+        }
+
+        .overlay.is-open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-handle {
+            width: 36px;
+            height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            margin: 0 auto 1.25rem;
+            display: block;
+        }
+
+        @media (min-width: 600px) {
+            .modal-handle {
+                display: none;
+            }
+        }
+
+        .modal-title {
+            font-size: 0.95em;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.01em;
+        }
+
+        .modal-sub {
+            font-size: 0.75em;
+            color: var(--gray-400);
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--gray-600);
+            transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+        }
+
+        .modal-close:hover {
+            background: var(--gray-200);
+            color: var(--gray-800);
+        }
+
+        /* NO SLOTS */
+        .no-slots-msg {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem;
+            gap: 0.6rem;
+            text-align: center;
+        }
+
+        .no-slots-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+        }
+
+        .no-slots-text {
+            font-size: 0.88em;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        .no-slots-sub {
+            font-size: 0.74em;
+            color: var(--gray-400);
+        }
+
+        /* TIME SLOTS */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .slot-btn {
+            background: var(--gray-50);
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 0.8rem 0.5rem;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 0.82em;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out),
+                color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .slot-btn:hover {
+            border-color: var(--aqua);
+            background: var(--aqua-light);
+            color: var(--aqua-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .slot-btn:active {
+            transform: scale(0.97);
+        }
+
+        .slot-btn svg {
+            flex-shrink: 0;
+        }
+
+        /* FORM */
+        .form-field {
+            margin-bottom: 0.85rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75em;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 0.35rem;
+            letter-spacing: 0.02em;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--gray-50);
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            padding: 0.65rem 0.8rem;
+            font-family: var(--font);
+            font-size: 0.88em;
+            color: var(--gray-800);
+            outline: none;
+            transition: border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+
+        }
+
+        .form-input::placeholder {
+            color: var(--gray-400);
+        }
+
+        .form-input:focus {
+            border-color: var(--aqua);
+            box-shadow: 0 0 0 3px rgba(46, 196, 182, 0.12);
+        }
+
+        .form-input.is-error {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(224, 82, 82, 0.1);
+        }
+
+        .form-error-msg {
+            font-size: 0.7em;
+            color: var(--red);
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .form-error-msg.is-visible {
+            display: block;
+        }
+
+        /* TIPO */
+        .tipo-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tipo-btn {
+            background: var(--gray-50);
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 0.5rem;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 0.78em;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-align: center;
+            line-height: 1.35;
+            transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tipo-btn.is-active {
+            border-color: var(--aqua);
+            background: var(--aqua-light);
+            color: var(--aqua-dark);
+        }
+
+        .tipo-btn:hover:not(.is-active) {
+            border-color: var(--aqua-mid);
+        }
+
+        /* OS OPTIONS */
+        .os-options {
+            display: none;
+            margin-bottom: 1rem;
+        }
+
+        .os-options.is-visible {
+            display: block;
+        }
+
+        .os-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .os-btn {
+            background: var(--gray-50);
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.5rem;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 0.78em;
+            font-weight: 500;
+            color: var(--gray-800);
+            text-align: center;
+            transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .os-btn.is-active {
+            border-color: var(--aqua);
+            background: var(--aqua-light);
+            color: var(--aqua-dark);
+            font-weight: 600;
+        }
+
+        .os-btn:hover:not(.is-active) {
+            border-color: var(--aqua-mid);
+        }
+
+        /* PRECIO TAG */
+        .precio-tag {
+            display: none;
+            background: linear-gradient(135deg, var(--aqua-light), #d4f5f2);
+            border: 1.5px solid var(--aqua-mid);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .precio-tag.is-visible {
+            display: flex;
+        }
+
+        .precio-label {
+            font-size: 0.75em;
+            color: var(--aqua-dark);
+            font-weight: 500;
+        }
+
+        .precio-amount {
+            font-size: 1em;
+            font-weight: 800;
+            color: var(--aqua-dark);
+            letter-spacing: -0.02em;
+        }
+
+        /* PAGO INFO (Alias + CBU) */
+        .pago-info {
+            display: none;
+            flex-direction: column;
+            gap: 0;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .pago-info.is-visible {
+            display: flex;
+        }
+
+        .pago-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+        }
+
+        .pago-row+.pago-row {
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .pago-row-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .pago-row-label {
+            font-size: 0.66em;
+            font-weight: 700;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .pago-row-value {
+            font-size: 0.82em;
+            font-weight: 600;
+            color: var(--gray-800);
+            font-variant-numeric: tabular-nums;
+            word-break: break-all;
+        }
+
+        /* COPY BUTTON */
+        .copy-btn {
+            flex-shrink: 0;
+            background: var(--white);
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            padding: 0.28rem 0.55rem;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 0.72em;
+            font-weight: 600;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out),
+                color 0.15s var(--ease-out);
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--aqua);
+            background: var(--aqua-light);
+            color: var(--aqua-dark);
+        }
+
+        .copy-btn.is-copied {
+            border-color: var(--green-ok);
+            background: #f0faf4;
+            color: var(--green-ok);
+        }
+
+        .copy-btn svg {
+            flex-shrink: 0;
+        }
+
+        /* FILE INPUT */
+        .file-area {
+            border: 1.5px dashed var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out);
+            position: relative;
+        }
+
+        .file-area:hover {
+            border-color: var(--aqua);
+            background: var(--aqua-light);
+        }
+
+        .file-area.has-file {
+            border-color: var(--green-ok);
+            background: #f0faf4;
+        }
+
+        .file-area.is-error {
+            border-color: var(--red);
+        }
+
+        .file-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .file-area-icon {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 0.4rem;
+            color: var(--gray-400);
+            transition: color 0.15s var(--ease-out);
+        }
+
+        .file-area:hover .file-area-icon {
+            color: var(--aqua);
+        }
+
+        .file-area.has-file .file-area-icon {
+            color: var(--green-ok);
+        }
+
+        .file-area-text {
+            font-size: 0.75em;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        .file-area.has-file .file-area-text {
+            color: var(--green-ok);
+        }
+
+        .file-name {
+            font-size: 0.7em;
+            color: var(--gray-600);
+            margin-top: 0.25rem;
+            word-break: break-all;
+        }
+
+        /* MODAL ACTIONS */
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0.6rem;
+            margin-top: 1.25rem;
+        }
+
+        .btn {
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            font-family: var(--font);
+            font-size: 0.85em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s var(--ease-out), opacity 0.15s var(--ease-out),
+                transform 0.12s var(--ease-out), box-shadow 0.15s var(--ease-out);
+            -webkit-tap-highlight-color: transparent;
+            letter-spacing: 0.01em;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-cancel {
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+
+        .btn-cancel:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-confirm {
+            background: var(--aqua);
+            color: white;
+            box-shadow: 0 4px 14px rgba(46, 196, 182, 0.35);
+        }
+
+        .btn-confirm:hover {
+            background: var(--aqua-dark);
+            box-shadow: 0 6px 18px rgba(46, 196, 182, 0.42);
+        }
+
+        /* SUCCESS */
+        .success-view {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 0.5rem;
+            text-align: center;
+        }
+
+        .success-view.is-visible {
+            display: flex;
+        }
+
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--aqua-light);
+            border: 2px solid var(--aqua-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            color: var(--aqua);
+            animation: pop-in 0.35s var(--ease-out) both;
+        }
+
+        @keyframes pop-in {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-title {
+            font-size: 1em;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.4rem;
+        }
+
+        .success-detail {
+            font-size: 0.78em;
+            color: var(--gray-400);
+            line-height: 1.5;
+            max-width: 280px;
+        }
+
+        .success-summary {
+            background: var(--aqua-light);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            margin: 1rem 0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .success-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76em;
+            padding: 0.2rem 0;
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--aqua-mid);
+        }
+
+        .success-row:last-child {
+            border-bottom: none;
+        }
+
+        .success-row strong {
+            color: var(--aqua-dark);
+            font-weight: 600;
+        }
+
+        .btn-close-success {
+            background: var(--aqua);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 0.75rem 2rem;
+            font-family: var(--font);
+            font-size: 0.85em;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(46, 196, 182, 0.35);
+            margin-top: 0.5rem;
+            transition: background 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+        }
+
+        .btn-close-success:hover {
+            background: var(--aqua-dark);
+        }
+
+        .btn-close-success:active {
+            transform: scale(0.97);
+        }
+
+        /* MISC */
+        .form-divider {
+            font-size: 0.7em;
+            color: var(--gray-400);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin: 1rem 0 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--gray-200);
+        }
+
+        .booking-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--aqua-light);
+            border: 1px solid var(--aqua-mid);
+            border-radius: 20px;
+            padding: 0.3rem 0.65rem;
+            font-size: 0.75em;
+            font-weight: 600;
+            color: var(--aqua-dark);
+            margin-bottom: 1.1rem;
+        }
+
+        .modal::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .modal::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .modal::-webkit-scrollbar-thumb {
+            background: var(--gray-200);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-logo">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+                        fill="white" />
+                </svg>
+            </div>
+            <div class="header-brand">
+                <span class="header-name">Consultorio Médico - Dr. Ocsa Mauriel</span>
+                <span class="header-sub">Reserva tu turno online</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+        <div class="section-title">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style="flex-shrink:0">
+                <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Seleccioná un día
+        </div>
+        <div class="months-wrapper" id="months-wrapper"></div>
+    </main>
+
+    <!-- MODAL 1: Horarios -->
+    <div class="overlay" id="overlay-slots" role="dialog" aria-modal="true">
+        <div class="modal" id="modal-slots">
+            <span class="modal-handle"></span>
+            <button class="modal-close" id="close-slots" aria-label="Cerrar">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+                    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+            </button>
+            <div class="modal-title" id="slot-title">Turnos disponibles</div>
+            <div class="modal-sub" id="slot-subtitle">Elegí un horario</div>
+            <div id="slots-container"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Formulario -->
+    <div class="overlay" id="overlay-form" role="dialog" aria-modal="true">
+        <div class="modal" id="modal-form">
+            <span class="modal-handle"></span>
+            <button class="modal-close" id="close-form" aria-label="Cerrar">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+                    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+            </button>
+
+            <!-- FORM CONTENT -->
+            <div id="form-content">
+                <div class="booking-badge" id="booking-badge">
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                        <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                    <span id="badge-text">—</span>
+                </div>
+
+                <div class="modal-title">Completá tus datos</div>
+                <div class="modal-sub">Todos los campos son obligatorios</div>
+
+                <div class="form-field">
+                    <label class="form-label" for="inp-nombre">Nombre completo</label>
+                    <input class="form-input" type="text" id="inp-nombre" placeholder="Ej: María González"
+                        autocomplete="name">
+                    <div class="form-error-msg" id="err-nombre">Ingresá tu nombre completo</div>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="inp-dni">DNI</label>
+                    <input class="form-input" type="text" id="inp-dni" placeholder="Ej: 35123456" inputmode="numeric"
+                        maxlength="8">
+                    <div class="form-error-msg" id="err-dni">Ingresá un DNI válido (7 u 8 dígitos)</div>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="inp-wa">WhatsApp</label>
+                    <input class="form-input" type="tel" id="inp-wa" placeholder="Ej: 1112345678" inputmode="tel"
+                        autocomplete="tel">
+                    <div class="form-error-msg" id="err-wa">Ingresá un número de WhatsApp</div>
+                </div>
+
+                <div class="form-divider">Tipo de atención</div>
+
+                <div class="tipo-group">
+                    <button class="tipo-btn" id="tipo-os" type="button" onclick="selectTipo('os')">
+                        🏥 Con<br>obra social
+                    </button>
+                    <button class="tipo-btn" id="tipo-particular" type="button" onclick="selectTipo('particular')">
+                        💳 Sin<br>obra social
+                    </button>
+                </div>
+                <div class="form-error-msg" id="err-tipo" style="margin-bottom:0.75rem">Seleccioná el tipo de atención
+                </div>
+
+                <!-- OBRA SOCIAL -->
+                <div class="os-options" id="os-options">
+                    <div class="form-label" style="margin-bottom:0.5rem">Seleccioná tu obra social</div>
+                    <div class="os-list">
+                        <button class="os-btn" type="button" onclick="selectOS(this,'OSDE')">OSDE</button>
+                        <button class="os-btn" type="button" onclick="selectOS(this,'Swiss Medical')">Swiss
+                            Medical</button>
+                        <button class="os-btn" type="button" onclick="selectOS(this,'Galeno')">Galeno</button>
+                        <button class="os-btn" type="button" onclick="selectOS(this,'Medifé')">Medifé</button>
+                        <button class="os-btn" type="button" onclick="selectOS(this,'Boreal')">Boreal</button>
+                    </div>
+                    <div class="form-error-msg" id="err-os">Seleccioná una obra social</div>
+                </div>
+
+                <!-- PRECIO -->
+                <div class="precio-tag" id="precio-tag">
+                    <span class="precio-label">Arancel</span>
+                    <span class="precio-amount" id="precio-amount">—</span>
+                </div>
+
+                <!-- DATOS DE PAGO -->
+                <div class="pago-info" id="pago-info">
+                    <div class="pago-row">
+                        <div class="pago-row-left">
+                            <span class="pago-row-label">Alias</span>
+                            <span class="pago-row-value" id="pago-alias">INSTITUTO.MEDICO.TURNOS</span>
+                        </div>
+                        <button class="copy-btn" id="copy-alias-btn" type="button"
+                            onclick="copyValue('copy-alias-btn','pago-alias','copy-alias-label')">
+                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor"
+                                    stroke-width="2" />
+                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                            <span id="copy-alias-label">Copiar</span>
+                        </button>
+                    </div>
+                    <div class="pago-row">
+                        <div class="pago-row-left">
+                            <span class="pago-row-label">CBU</span>
+                            <span class="pago-row-value" id="pago-cbu">0070086530004002850015</span>
+                        </div>
+                        <button class="copy-btn" id="copy-cbu-btn" type="button"
+                            onclick="copyValue('copy-cbu-btn','pago-cbu','copy-cbu-label')">
+                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor"
+                                    stroke-width="2" />
+                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                            <span id="copy-cbu-label">Copiar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- COMPROBANTE -->
+                <div class="form-field" id="comprobante-field" style="display:none">
+                    <div class="form-label">Comprobante de transferencia</div>
+                    <div class="file-area" id="file-area">
+                        <input type="file" id="inp-file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(this)">
+                        <div class="file-area-icon">
+                            <svg width="32" height="32" fill="none" viewBox="0 0 24 24">
+                                <path d="M12 16V8m0 0-3 3m3-3 3 3" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M7 20H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2h-2"
+                                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div class="file-area-text">Tocá para subir archivo</div>
+                        <div class="file-name" id="file-name"></div>
+                    </div>
+                    <div class="form-error-msg" id="err-file">Adjuntá el comprobante</div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-cancel" id="btn-cancel-form" type="button">Cancelar</button>
+                    <button class="btn btn-confirm" id="btn-confirm" type="button" onclick="confirmBooking()">Confirmar
+                        turno</button>
+                </div>
+            </div>
+
+            <!-- SUCCESS -->
+            <div class="success-view" id="success-view">
+                <div class="success-icon">
+                    <svg width="30" height="30" fill="none" viewBox="0 0 24 24">
+                        <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <div class="success-title">¡Turno reservado!</div>
+                <div class="success-detail">Te contactaremos por WhatsApp para confirmar. Recordá presentarte 10 min
+                    antes.</div>
+                <div class="success-summary" id="success-summary"></div>
+                <button class="btn-close-success" onclick="closeAll()">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── CONSTANTS ──
+        // Each slot: label shown, and the hour at which it starts (24h)
+        const SLOTS = [
+            { label: '09:00 - 10:00', startH: 9 },
+            { label: '10:00 - 11:00', startH: 10 },
+            { label: '11:00 - 12:00', startH: 11 },
+            { label: '12:00 - 13:00', startH: 12 },
+            { label: '15:00 - 16:00', startH: 15 },
+        ];
+
+        // Days of week with appointments: 1=Mon, 3=Wed, 5=Fri
+        const VALID_DOW = new Set([1, 3, 5]);
+        const PRECIO_PARTICULAR = 30000;
+
+        const DAYS_ES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+        const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        // ── STATE ──
+        const state = {
+            selectedDate: null,
+            selectedSlot: null,
+            selectedTipo: null,
+            selectedOS: null,
+            precioOS: null,
+            fileAttached: false,
+        };
+
+        // ── DATE HELPERS ──
+
+        // "now + 24 hours" cutoff: a slot must start at or after this moment
+        function cutoff24h() {
+            return new Date(Date.now() + 24 * 60 * 60 * 1000);
+        }
+
+        // Returns today's date at midnight (local)
+        function todayMidnight() {
+            const d = new Date(); d.setHours(0, 0, 0, 0); return d;
+        }
+
+        // For a given day (Date at midnight), return slots whose start >= cutoff
+        function availableSlotsForDay(day) {
+            const cutoff = cutoff24h();
+            return SLOTS.filter(s => {
+                const slotStart = new Date(day);
+                slotStart.setHours(s.startH, 0, 0, 0);
+                return slotStart >= cutoff;
+            });
+        }
+
+        // Is a day eligible to show in calendar as clickable?
+        function isDateAvailable(day) {
+            if (!VALID_DOW.has(day.getDay())) return false;
+            return availableSlotsForDay(day).length > 0;
+        }
+
+        function formatDate(d) {
+            return `${DAYS_ES[d.getDay()]} ${d.getDate()} de ${MONTHS_ES[d.getMonth()]}`;
+        }
+
+        // ── BUILD CALENDAR ──
+        function buildCalendar() {
+            const wrapper = document.getElementById('months-wrapper');
+            const today = todayMidnight();
+            const end = new Date(today); end.setDate(end.getDate() + 59);
+
+            const months = {};
+            for (let d = new Date(today); d <= end; d.setDate(d.getDate() + 1)) {
+                if (!isDateAvailable(d)) continue;
+
+                const key = `${d.getFullYear()}-${d.getMonth()}`;
+                if (!months[key]) months[key] = {
+                    label: MONTHS_ES[d.getMonth()] + ' ' + d.getFullYear(),
+                    days: []
+                };
+                months[key].days.push(new Date(d));
+            }
+
+            Object.values(months).forEach(month => {
+                const block = document.createElement('div');
+                block.className = 'month-block';
+
+                const label = document.createElement('div');
+                label.className = 'month-label';
+                label.textContent = month.label;
+                block.appendChild(label);
+
+                const grid = document.createElement('div');
+                grid.className = 'cal-grid';
+
+                month.days.forEach(day => {
+                    const isToday = day.getTime() === today.getTime();
+                    const available = isDateAvailable(day);
+
+                    const btn = document.createElement('button');
+                    btn.className = 'day-btn'
+                        + (isToday ? ' is-today' : '')
+                        + (!available ? ' is-disabled' : '');
+                    btn.setAttribute('type', 'button');
+                    btn.setAttribute('aria-label', `Turnos para ${day.toLocaleDateString('es-AR')}`);
+                    if (!available) btn.setAttribute('aria-disabled', 'true');
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'day-btn-name';
+                    nameEl.textContent = DAYS_ES[day.getDay()];
+
+                    const numEl = document.createElement('span');
+                    numEl.className = 'day-btn-num';
+                    numEl.textContent = day.getDate();
+
+                    const dotEl = document.createElement('span');
+                    dotEl.className = 'day-btn-dot';
+
+                    btn.appendChild(nameEl);
+                    btn.appendChild(numEl);
+                    btn.appendChild(dotEl);
+
+                    if (available) btn.addEventListener('click', () => openSlots(day));
+                    grid.appendChild(btn);
+                });
+
+                block.appendChild(grid);
+                wrapper.appendChild(block);
+            });
+        }
+
+        // ── OPEN SLOTS MODAL ──
+        function openSlots(day) {
+            state.selectedDate = day;
+            document.getElementById('slot-title').textContent = formatDate(day);
+
+            const container = document.getElementById('slots-container');
+            container.innerHTML = '';
+
+            // This day passed the calendar filter, but re-check slots in real time
+            const slots = availableSlotsForDay(day);
+
+            if (slots.length === 0) {
+                // Can happen if the user had the page open and time advanced past the last slot
+                document.getElementById('slot-subtitle').textContent = '';
+                container.innerHTML = `
+        <div class="no-slots-msg">
+          <div class="no-slots-icon">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 7v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="16" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="no-slots-text">Sin horarios disponibles para hoy</div>
+          <div class="no-slots-sub">Los turnos requieren al menos 24 hs de anticipación.</div>
+        </div>`;
+            } else {
+                document.getElementById('slot-subtitle').textContent = 'Elegí un horario disponible';
+                const grid = document.createElement('div');
+                grid.className = 'slots-grid';
+                slots.forEach(slot => {
+                    const btn = document.createElement('button');
+                    btn.className = 'slot-btn';
+                    btn.setAttribute('type', 'button');
+                    btn.innerHTML = `
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          ${slot.label}`;
+                    btn.addEventListener('click', () => openForm(slot.label));
+                    grid.appendChild(btn);
+                });
+                container.appendChild(grid);
+            }
+
+            openOverlay('overlay-slots');
+        }
+
+        // ── OPEN FORM MODAL ──
+        function openForm(slotLabel) {
+            state.selectedSlot = slotLabel;
+            closeOverlay('overlay-slots');
+            resetForm();
+            document.getElementById('badge-text').textContent =
+                `${formatDate(state.selectedDate)} · ${slotLabel}`;
+            setTimeout(() => openOverlay('overlay-form'), 80);
+        }
+
+        // ── RESET FORM ──
+        function resetForm() {
+            state.selectedTipo = null;
+            state.selectedOS = null;
+            state.precioOS = null;
+            state.fileAttached = false;
+
+            ['inp-nombre', 'inp-dni', 'inp-wa'].forEach(id => {
+                document.getElementById(id).value = '';
+                document.getElementById(id).classList.remove('is-error');
+            });
+
+            ['err-nombre', 'err-dni', 'err-wa', 'err-tipo', 'err-os', 'err-file'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('is-visible');
+                el.style.display = '';
+            });
+
+            ['tipo-os', 'tipo-particular'].forEach(id =>
+                document.getElementById(id).classList.remove('is-active'));
+            document.querySelectorAll('.os-btn').forEach(b => b.classList.remove('is-active'));
+
+            document.getElementById('os-options').classList.remove('is-visible');
+            document.getElementById('precio-tag').classList.remove('is-visible');
+            document.getElementById('pago-info').classList.remove('is-visible');
+            document.getElementById('comprobante-field').style.display = 'none';
+            document.getElementById('file-area').classList.remove('has-file', 'is-error');
+            document.getElementById('file-name').textContent = '';
+            document.getElementById('inp-file').value = '';
+
+            // Reset copy buttons
+            ['copy-alias', 'copy-cbu'].forEach(prefix => {
+                document.getElementById(prefix + '-btn').classList.remove('is-copied');
+                document.getElementById(prefix + '-label').textContent = 'Copiar';
+            });
+
+            document.getElementById('form-content').style.display = '';
+            document.getElementById('success-view').classList.remove('is-visible');
+        }
+
+        // ── SELECT TIPO ──
+        function selectTipo(tipo) {
+            state.selectedTipo = tipo;
+            state.selectedOS = null;
+            state.precioOS = null;
+
+            document.getElementById('tipo-os').classList.toggle('is-active', tipo === 'os');
+            document.getElementById('tipo-particular').classList.toggle('is-active', tipo === 'particular');
+
+            const errT = document.getElementById('err-tipo');
+            errT.classList.remove('is-visible');
+            errT.style.display = 'none';
+
+            document.querySelectorAll('.os-btn').forEach(b => b.classList.remove('is-active'));
+
+            const osOpts = document.getElementById('os-options');
+            const precioTag = document.getElementById('precio-tag');
+            const pagoInfo = document.getElementById('pago-info');
+            const compField = document.getElementById('comprobante-field');
+
+            if (tipo === 'os') {
+                osOpts.classList.add('is-visible');
+                precioTag.classList.remove('is-visible');
+                pagoInfo.classList.remove('is-visible');
+                compField.style.display = 'block';
+            } else {
+                osOpts.classList.remove('is-visible');
+                precioTag.classList.add('is-visible');
+                document.getElementById('precio-amount').textContent =
+                    '$' + PRECIO_PARTICULAR.toLocaleString('es-AR');
+                pagoInfo.classList.add('is-visible');
+                compField.style.display = 'block';
+            }
+        }
+
+        // ── SELECT OS ──
+        function selectOS(btn, name) {
+            state.selectedOS = name;
+            state.precioOS = Math.floor(Math.random() * (20000 - 10000 + 1)) + 10000;
+
+            document.querySelectorAll('.os-btn').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            document.getElementById('err-os').classList.remove('is-visible');
+
+            document.getElementById('precio-tag').classList.add('is-visible');
+            document.getElementById('precio-amount').textContent =
+                '$' + state.precioOS.toLocaleString('es-AR');
+
+            document.getElementById('pago-info').classList.add('is-visible');
+        }
+
+        // ── COPY VALUE ──
+        function copyValue(btnId, valueId, labelId) {
+            const text = document.getElementById(valueId).textContent.trim();
+            const btn = document.getElementById(btnId);
+            const label = document.getElementById(labelId);
+
+            const apply = () => {
+                btn.classList.add('is-copied');
+                label.textContent = '✓ Copiado';
+                setTimeout(() => {
+                    btn.classList.remove('is-copied');
+                    label.textContent = 'Copiar';
+                }, 2500);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(apply).catch(fallback);
+            } else {
+                fallback();
+            }
+
+            function fallback() {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); apply(); } catch (e) { }
+                document.body.removeChild(ta);
+            }
+        }
+
+        // ── HANDLE FILE ──
+        function handleFile(input) {
+            const file = input.files[0];
+            const area = document.getElementById('file-area');
+            if (file) {
+                state.fileAttached = true;
+                area.classList.add('has-file');
+                area.classList.remove('is-error');
+                document.getElementById('file-name').textContent = file.name;
+                document.getElementById('err-file').classList.remove('is-visible');
+            } else {
+                state.fileAttached = false;
+                area.classList.remove('has-file');
+                document.getElementById('file-name').textContent = '';
+            }
+        }
+
+        // ── VALIDATE ──
+        function validate() {
+            let ok = true;
+
+            const nombre = document.getElementById('inp-nombre').value.trim();
+            if (nombre.length < 3) {
+                show('err-nombre'); mark('inp-nombre'); ok = false;
+            } else {
+                hide('err-nombre'); unmark('inp-nombre');
+            }
+
+            const dni = document.getElementById('inp-dni').value.replace(/\D/g, '');
+            if (dni.length < 7) {
+                show('err-dni'); mark('inp-dni'); ok = false;
+            } else {
+                hide('err-dni'); unmark('inp-dni');
+            }
+
+            const wa = document.getElementById('inp-wa').value.replace(/\D/g, '');
+            if (wa.length < 8) {
+                show('err-wa'); mark('inp-wa'); ok = false;
+            } else {
+                hide('err-wa'); unmark('inp-wa');
+            }
+
+            if (!state.selectedTipo) {
+                const e = document.getElementById('err-tipo');
+                e.style.display = 'block'; e.classList.add('is-visible'); ok = false;
+            }
+
+            if (state.selectedTipo === 'os' && !state.selectedOS) {
+                show('err-os'); ok = false;
+            }
+
+            if (state.selectedTipo && !state.fileAttached) {
+                show('err-file');
+                document.getElementById('file-area').classList.add('is-error');
+                ok = false;
+            }
+
+            return ok;
+        }
+
+        function show(id) { document.getElementById(id).classList.add('is-visible'); }
+        function hide(id) { document.getElementById(id).classList.remove('is-visible'); }
+        function mark(id) { document.getElementById(id).classList.add('is-error'); }
+        function unmark(id) { document.getElementById(id).classList.remove('is-error'); }
+
+        // ── CONFIRM BOOKING ──
+        function confirmBooking() {
+            if (!validate()) return;
+
+            const nombre = document.getElementById('inp-nombre').value.trim();
+            const dni = document.getElementById('inp-dni').value.trim();
+            const precio = state.selectedTipo === 'particular'
+                ? '$' + PRECIO_PARTICULAR.toLocaleString('es-AR')
+                : '$' + state.precioOS.toLocaleString('es-AR');
+
+            const rows = [
+                { label: 'Fecha', val: formatDate(state.selectedDate) },
+                { label: 'Horario', val: state.selectedSlot },
+                { label: 'Paciente', val: nombre },
+                { label: 'DNI', val: dni },
+                {
+                    label: 'Atención', val: state.selectedTipo === 'os'
+                        ? `Con OS · ${state.selectedOS}` : 'Particular'
+                },
+                { label: 'Arancel', val: precio },
+            ];
+
+            document.getElementById('success-summary').innerHTML = rows.map(r =>
+                `<div class="success-row"><span>${r.label}</span><strong>${r.val}</strong></div>`
+            ).join('');
+
+            document.getElementById('form-content').style.display = 'none';
+            document.getElementById('success-view').classList.add('is-visible');
+        }
+
+        // ── OVERLAY HELPERS ──
+        function openOverlay(id) {
+            document.getElementById(id).classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeOverlay(id) {
+            document.getElementById(id).classList.remove('is-open');
+            if (!document.querySelector('.overlay.is-open')) document.body.style.overflow = '';
+        }
+        function closeAll() {
+            document.querySelectorAll('.overlay').forEach(o => o.classList.remove('is-open'));
+            document.body.style.overflow = '';
+        }
+
+        // ── EVENTS ──
+        document.getElementById('close-slots').addEventListener('click', () => closeOverlay('overlay-slots'));
+        document.getElementById('close-form').addEventListener('click', () => closeOverlay('overlay-form'));
+        document.getElementById('btn-cancel-form').addEventListener('click', () => closeOverlay('overlay-form'));
+        document.getElementById('overlay-slots').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeOverlay('overlay-slots');
+        });
+        document.getElementById('overlay-form').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeOverlay('overlay-form');
+        });
+
+        // DNI: digits only
+        document.getElementById('inp-dni').addEventListener('input', e => {
+            let v = e.target.value.replace(/\D/g, '');
+            if (v.length > 8) v = v.slice(0, 8);
+            e.target.value = v;
+        });
+
+        // ── INIT ──
+        buildCalendar();
+    </script>
+</body>
+
+</html>

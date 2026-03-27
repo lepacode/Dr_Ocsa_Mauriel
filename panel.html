@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Jimmy Ocsa Mauriel - Gestión de Turnos</title>
+    <style>
+        /* --- VARIABLES Y ESTILOS BASE --- */
+        :root {
+            --primary: #2EC4B6;
+            --primary-hover: #25a69a;
+            --bg-body: #baf9ff;
+            --text-main: #333;
+            --text-muted: #666;
+            --white: #ffffff;
+            --border: #69c4c7;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --font-xs: 0.75rem;
+            --font-sm: 0.875rem;
+            --font-base: 1rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: #2EC4B6;
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem;
+            position: sticky;
+            color: #fff;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .titles h1 {
+            font-size: var(--font-base);
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .titles p {
+            font-size: var(--font-xs);
+            color: #fff;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            background: #f1f3f5;
+            padding: 0.4rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group input {
+            background: transparent;
+            border: none;
+            font-size: var(--font-xs);
+            outline: none;
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: var(--font-sm);
+            width: 240px;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* --- GRID DE CARDS --- */
+        main {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            padding: 1rem;
+            border-bottom: 1px solid #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-header h3 {
+            font-size: var(--font-base);
+            margin-bottom: 0.25rem;
+        }
+
+        .dni {
+            font-size: var(--font-xs);
+            color: var(--text-muted);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-pendiente {
+            background: #fff4e6;
+            color: #d9480f;
+            border: 1px solid #ffe8cc;
+        }
+
+        .badge-confirmada {
+            background: #e6fcf5;
+            color: var(--primary);
+            border: 1px solid #c3fae8;
+        }
+
+        .badge-reservado {
+            background: #e7f5ff;
+            color: #1971c2;
+            border: 1px solid #d0ebff;
+        }
+
+        .card-body {
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: var(--font-xs);
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .info-item span {
+            font-size: var(--font-sm);
+            font-weight: 600;
+        }
+
+        .card-footer {
+            padding: 1rem;
+            background: #fafbfc;
+            border-top: 1px solid #f1f3f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-contact {
+            background: #2EC4B6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: var(--font-xs);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-contact:hover {
+            background: #000;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .btn-reservar {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .btn-reservar:hover {
+            background: var(--primary-hover);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 600px) {
+            .header-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filters {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .search-input,
+            .filter-group {
+                width: 100%;
+            }
+        }
+
+        /* --- LIGHTBOX --- */
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            cursor: zoom-out;
+            padding: 20px;
+        }
+
+        .lightbox-img {
+            max-width: 95%;
+            max-height: 90vh;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-comprobante {
+            font-size: var(--font-xs);
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .btn-comprobante:hover {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="titles">
+                <h1>Dr. Jimmy Ocsa Mauriel</h1>
+                <p>Consultorio Médico - Dr. Ocsa Mauriel</p>
+            </div>
+            <div class="filters">
+                <div class="filter-group">
+                    <input type="date" id="dateFrom" title="Desde">
+                    <span style="color:#ccc">|</span>
+                    <input type="date" id="dateTo" title="Hasta">
+                </div>
+                <input type="text" id="searchInput" class="search-input" placeholder="Buscar por paciente o DNI...">
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="gridTurnos" class="grid">
+            <!-- Las cards se generan aquí con JavaScript -->
+        </div>
+    </main>
+
+    <!-- MODAL -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalName" style="font-size: 1rem;">Detalle del Turno</h3>
+                <span onclick="closeModal()" style="cursor:pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="modalContent"></div>
+                <div id="modalAction"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX PARA COMPROBANTES IMAGEN -->
+    <div id="lightboxOverlay" class="lightbox-overlay" onclick="closeLightbox()">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightboxImg" class="lightbox-img" src="" alt="Comprobante">
+    </div>
+
+    <script>
+        // --- DATOS ---
+        let turnos = [
+            { id: 1, nombre: "Ana Martínez", dni: "30.123.456", obraSocial: "OSDE 210", monto: 5500, fecha: "2026-03-26", estado: "Confirmada" },
+            { id: 2, nombre: "Carlos Gómez", dni: "28.765.432", obraSocial: "Swiss Medical", monto: 6000, fecha: "2026-03-27", estado: "Confirmada" },
+            { id: 3, nombre: "Lucía Fernández", dni: "35.987.654", obraSocial: "Galeno", monto: 4500, fecha: "2026-03-27", estado: "Pendiente" },
+            { id: 4, nombre: "Miguel Ángel Paz", dni: "22.345.678", obraSocial: "PAMI", monto: 2000, fecha: "2026-03-28", estado: "Pendiente" },
+            { id: 5, nombre: "Sofía Ruiz", dni: "39.111.222", obraSocial: "Sancor Salud", monto: 5000, fecha: "2026-03-28", estado: "Pendiente" },
+            { id: 6, nombre: "Diego Torres", dni: "31.444.555", obraSocial: "Particular", monto: 8000, fecha: "2026-03-29", estado: "Pendiente" },
+            { id: 7, nombre: "Valentina Silva", dni: "40.999.888", obraSocial: "Medifé", monto: 4800, fecha: "2026-03-30", estado: "Pendiente" }
+        ];
+
+        let selectedTurnoId = null;
+
+        // --- RENDERIZADO ---
+        function renderTurnos() {
+            const grid = document.getElementById('gridTurnos');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const from = document.getElementById('dateFrom').value;
+            const to = document.getElementById('dateTo').value;
+
+            grid.innerHTML = '';
+
+            const filtered = turnos.filter(t => {
+                const matchesSearch = t.nombre.toLowerCase().includes(search) || t.dni.includes(search);
+                const matchesFrom = from ? t.fecha >= from : true;
+                const matchesTo = to ? t.fecha <= to : true;
+                return matchesSearch && matchesFrom && matchesTo;
+            });
+
+            filtered.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => openModal(t.id);
+
+                const statusClass = `badge-${t.estado.toLowerCase()}`;
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div>
+                            <h3>${t.nombre}</h3>
+                            <span class="dni">DNI ${t.dni}</span>
+                        </div>
+                        <span class="badge ${statusClass}">${t.estado}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-item">
+                            <label>Obra Social</label>
+                            <span>${t.obraSocial}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Monto</label>
+                            <span>$${t.monto}</span>
+                        </div>
+                        <div class="info-item" style="grid-column: span 2">
+                            <label>Fecha Reserva</label>
+                            <span>${t.fecha}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn-contact" onclick="contactar(event, '${t.nombre}')">Contactar</button>
+                        <button class="btn-comprobante" onclick="verComprobante(event, ${t.id})">Ver comprobante</button>
+                        <span style="color: var(--primary)">→</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal(id) {
+            const t = turnos.find(x => x.id === id);
+            selectedTurnoId = id;
+
+            document.getElementById('modalName').innerText = t.nombre;
+            document.getElementById('modalContent').innerHTML = `
+                <p style="font-size: var(--font-sm); margin-bottom: 0.5rem"><strong>DNI:</strong> ${t.dni}</p>
+                <p style="font-size: var(--font-sm); margin-bottom: 0.5rem"><strong>Obra Social:</strong> ${t.obraSocial}</p>
+                <p style="font-size: var(--font-sm); margin-bottom: 0.5rem"><strong>Estado:</strong> ${t.estado}</p>
+            `;
+
+            const actionDiv = document.getElementById('modalAction');
+            if (t.estado === 'Pendiente') {
+                actionDiv.innerHTML = `<button class="btn-reservar" onclick="cambiarEstado()">Reservar Turno</button>`;
+            } else {
+                actionDiv.innerHTML = '';
+            }
+
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        function cambiarEstado() {
+            turnos = turnos.map(t => t.id === selectedTurnoId ? { ...t, estado: 'Reservado' } : t);
+            closeModal();
+            renderTurnos();
+        }
+
+        // --- COMPROBANTES LOGIC ---
+        // Asignar tipo de comprobante fijo para cada turno al inicio (para consistencia)
+        turnos.forEach(t => {
+            t.tipoComprobante = Math.random() > 0.5 ? 'pdf' : 'img';
+        });
+
+        function verComprobante(e, id) {
+            e.stopPropagation();
+            const t = turnos.find(x => x.id === id);
+
+            if (t.tipoComprobante === 'img') {
+                const imgUrl = 'assets/imagenes/comprobante.webp';
+                document.getElementById('lightboxImg').src = imgUrl;
+                document.getElementById('lightboxOverlay').style.display = 'flex';
+            } else {
+                const pdfUrl = 'assets/documentos/comprobante.pdf';
+                window.open(pdfUrl, '_blank');
+            }
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxOverlay').style.display = 'none';
+        }
+
+        function contactar(e, nombre) {
+            e.stopPropagation();
+            alert("Contactando a " + nombre);
+        }
+
+        // --- EVENTOS ---
+        document.getElementById('searchInput').oninput = renderTurnos;
+        document.getElementById('dateFrom').onchange = renderTurnos;
+        document.getElementById('dateTo').onchange = renderTurnos;
+
+        // Carga inicial
+        renderTurnos();
+    </script>
+</body>
+
+</html>
